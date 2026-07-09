@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Error{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6 text-center">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body p-5">
+                <div class="mb-4">
+                    <div class="bg-danger bg-gradient text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                        <i class="bi bi-x-lg fs-1"></i>
+                    </div>
+                </div>
+
+                <h2 class="mb-3">{{ error }}</h2>
+                <p class="text-muted mb-4">{{ message }}</p>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">
+                        <i class="bi bi-house me-1"></i>Go Home
+                    </a>
+                    <a href="{{ url_for('create_link') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-plus-circle me-1"></i>Create New Link
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

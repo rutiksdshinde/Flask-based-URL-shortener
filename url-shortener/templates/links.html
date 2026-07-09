@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}My Links{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="bi bi-list-ul me-2"></i>My Links</h2>
+    </div>
+    <div class="col-auto">
+        <a href="{{ url_for('create_link') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Create New Link
+        </a>
+    </div>
+</div>
+
+<!-- Summary Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <h3 class="mb-0 text-primary">{{ summary.total_links }}</h3>
+                <small class="text-muted">Total Links</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <h3 class="mb-0 text-success">{{ summary.active_links }}</h3>
+                <small class="text-muted">Active Links</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <h3 class="mb-0 text-info">{{ summary.total_clicks }}</h3>
+                <small class="text-muted">Total Clicks</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                <h3 class="mb-0 text-warning">{{ summary.avg_clicks_per_link }}</h3>
+                <small class="text-muted">Avg Clicks/Link</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Links Table -->
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if pagination.items %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Link</th>
+                        <th>Original URL</th>
+                        <th>Clicks</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for link in pagination.items %}
+                    <tr>
+                        <td>
+                            <div>
+                                <a href="{{ url_for('view_link', link_id=link.id) }}" class="fw-bold">
+                                    {% if link.title %}{{ link.title }}{% else %}{{ link.short_code }}{% endif %}
+                                </a>
+                                <div class="text-muted small">
+                                    {{ config.BASE_URL }}/{{ link.short_code }}
+                                    {% if link.custom_alias %}
+                                    <span class="badge bg-info ms-1">Custom</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="text-muted" style="max-width: 200px; display: inline-block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ link.original_url }}">
+                                {{ link.original_url }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary">{{ link.click_count }}</span>
+                            {% if link.click_limit %}
+                            <small class="text-muted">/{{ link.click_limit }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if not link.is_active %}
+                            <span class="badge bg-danger">Inactive</span>
+                            {% elif link.is_expired %}
+                            <span class="badge bg-warning text-dark">Expired</span>
+                            {% elif link.is_click_limit_reached %}
+                            <span class="badge bg-warning text-dark">Limit</span>
+                            {% else %}
+                            <span class="badge bg-success">Active</span>
+                            {% endif %}
+                            {% if link.password %}
+                            <i class="bi bi-lock text-muted ms-1" title="Password protected"></i>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ link.created_at.strftime('%b %d, %Y') }}</small>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{{ config.BASE_URL }}/{{ link.short_code }}" class="btn btn-outline-primary" target="_blank" title="Open">
+                                    <i class="bi bi-box-arrow-up-right"></i>
+                                </a>
+                                <a href="{{ url_for('view_link', link_id=link.id) }}" class="btn btn-outline-info" title="Analytics">
+                                    <i class="bi bi-graph-up"></i>
+                                </a>
+                                <a href="{{ url_for('manage_rules', link_id=link.id) }}" class="btn btn-outline-secondary" title="Rules">
+                                    <i class="bi bi-sliders"></i>
+                                </a>
+                                <form action="{{ url_for('delete_link', link_id=link.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this link?');">
+                                    <button type="submit" class="btn btn-outline-danger" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if pagination.pages > 1 %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center mb-0">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('list_links', page=pagination.prev_num) }}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link"><i class="bi bi-chevron-left"></i></span>
+                </li>
+                {% endif %}
+
+                {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                    {% if page_num %}
+                        {% if page_num == pagination.page %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('list_links', page=page_num) }}">{{ page_num }}</a>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('list_links', page=pagination.next_num) }}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link"><i class="bi bi-chevron-right"></i></span>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-link-45deg display-1 text-muted"></i>
+            <h4 class="mt-3">No links yet</h4>
+            <p class="text-muted">Create your first shortened link to get started!</p>
+            <a href="{{ url_for('create_link') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i>Create Link
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

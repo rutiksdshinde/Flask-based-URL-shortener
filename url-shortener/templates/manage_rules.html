@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Rules - {{ link.title or link.short_code }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2><i class="bi bi-sliders me-2"></i>Manage Redirect Rules</h2>
+                <p class="text-muted mb-0">
+                    <a href="{{ url_for('view_link', link_id=link.id) }}">{{ config.BASE_URL }}/{{ link.short_code }}</a>
+                </p>
+            </div>
+            <a href="{{ url_for('view_link', link_id=link.id) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back to Analytics
+            </a>
+        </div>
+
+        <!-- Info Card -->
+        <div class="alert alert-info" role="alert">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong>Conditional Redirects:</strong> Set rules to redirect users to different URLs based on their device, location, time of day, or referrer source.
+        </div>
+
+        <!-- Current Rules -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-list-check me-2"></i>Current Rules ({{ rules|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if rules %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rule in rules %}
+                            <tr>
+                                <td>
+                                    {% if rule.rule_type == 'device' %}
+                                    <i class="bi bi-phone me-1"></i>Device
+                                    {% elif rule.rule_type == 'geo' %}
+                                    <i class="bi bi-globe me-1"></i>Geographic
+                                    {% elif rule.rule_type == 'time' %}
+                                    <i class="bi bi-clock me-1"></i>Time-based
+                                    {% elif rule.rule_type == 'referrer' %}
+                                    <i class="bi bi-link-45deg me-1"></i>Referrer
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ rule.priority }}</span>
+                                </td>
+                                <td>
+                                    {% if rule.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <form action="{{ url_for('manage_rules', link_id=link.id) }}" method="POST" class="d-inline">
+                                            <input type="hidden" name="action" value="toggle">
+                                            <input type="hidden" name="rule_id" value="{{ rule.id }}">
+                                            <button type="submit" class="btn btn-outline-warning" title="Toggle">
+                                                <i class="bi bi-toggle-on"></i>
+                                            </button>
+                                        </form>
+                                        <form action="{{ url_for('manage_rules', link_id=link.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this rule?');">
+                                            <input type="hidden" name="action" value="delete">
+                                            <input type="hidden" name="rule_id" value="{{ rule.id }}">
+                                            <button type="submit" class="btn btn-outline-danger" title="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No redirect rules configured yet. Add your first rule below!</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Add New Rule Form -->
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Add New Rule</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('manage_rules', link_id=link.id) }}">
+                    <input type="hidden" name="action" value="add">
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="rule_type" class="form-label">Rule Type</label>
+                            <select class="form-select" id="rule_type" name="rule_type" required onchange="showRuleForm()">
+                                <option value="">Select rule type...</option>
+                                <option value="device">Device-based</option>
+                                <option value="geo">Geographic</option>
+                                <option value="time">Time-based</option>
+                                <option value="referrer">Referrer-based</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="priority" class="form-label">Priority</label>
+                            <input type="number" class="form-control" id="priority" name="priority" value="10" min="1" max="100">
+                            <div class="form-text">Lower number = higher priority</div>
+                        </div>
+                    </div>
+
+                    <!-- Device Rule Form -->
+                    <div id="device_form" class="rule-form" style="display: none;">
+                        <h6 class="mb-3">Device-based Redirect</h6>
+                        <p class="text-muted small">Redirect users to different URLs based on their device type.</p>
+                        <div class="mb-3">
+                            <label class="form-label">Mobile URL</label>
+                            <input type="url" class="form-control" name="mobile_url" placeholder="https://example.com/mobile">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Desktop URL</label>
+                            <input type="url" class="form-control" name="desktop_url" placeholder="https://example.com/desktop">
+                        </div>
+                    </div>
+
+                    <!-- Geo Rule Form -->
+                    <div id="geo_form" class="rule-form" style="display: none;">
+                        <h6 class="mb-3">Geographic Redirect</h6>
+                        <p class="text-muted small">Redirect users based on their country. Enter one rule per line in the format: COUNTRY_CODE:URL</p>
+                        <div class="mb-3">
+                            <label class="form-label">Country Rules</label>
+                            <textarea class="form-control" name="geo_rules" rows="4" placeholder="IN:https://example.com/inr-pricing&#10;US:https://example.com/usd-pricing&#10;UK:https://example.com/gbp-pricing"></textarea>
+                        </div>
+                        <div class="form-text">
+                            Use ISO country codes (IN, US, UK, etc.). You can also use region groups: EU, NA, ASIA.
+                        </div>
+                    </div>
+
+                    <!-- Time Rule Form -->
+                    <div id="time_form" class="rule-form" style="display: none;">
+                        <h6 class="mb-3">Time-based Redirect</h6>
+                        <p class="text-muted small">Redirect users to different URLs based on the time of day.</p>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Active URL (during hours)</label>
+                                <input type="url" class="form-control" name="active_url" placeholder="https://example.com/open">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Inactive URL (outside hours)</label>
+                                <input type="url" class="form-control" name="inactive_url" placeholder="https://example.com/closed">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Start Time</label>
+                                <input type="time" class="form-control" name="start_time" value="09:00">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">End Time</label>
+                                <input type="time" class="form-control" name="end_time" value="17:00">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Referrer Rule Form -->
+                    <div id="referrer_form" class="rule-form" style="display: none;">
+                        <h6 class="mb-3">Referrer-based Redirect</h6>
+                        <p class="text-muted small">Redirect users based on where they came from. Enter one rule per line in the format: DOMAIN:URL</p>
+                        <div class="mb-3">
+                            <label class="form-label">Referrer Rules</label>
+                            <textarea class="form-control" name="referrer_rules" rows="4" placeholder="twitter.com:https://example.com/from-twitter&#10;facebook.com:https://example.com/from-facebook&#10;*.google.com:https://example.com/from-google"></textarea>
+                        </div>
+                        <div class="form-text">
+                            Use domain names. Use *.domain.com for wildcard subdomain matching.
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-4">
+                        <a href="{{ url_for('view_link', link_id=link.id) }}" class="btn btn-outline-secondary me-2">
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-1"></i>Add Rule
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function showRuleForm() {
+    // Hide all rule forms
+    document.querySelectorAll('.rule-form').forEach(form => {
+        form.style.display = 'none';
+    });
+    
+    // Show selected rule form
+    const ruleType = document.getElementById('rule_type').value;
+    if (ruleType) {
+        document.getElementById(ruleType + '_form').style.display = 'block';
+    }
+}
+</script>
+{% endblock %}

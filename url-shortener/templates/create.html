@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Create Link{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-plus-circle me-2"></i>Create New Link</h2>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('create_link') }}">
+                    <!-- Basic Settings -->
+                    <h5 class="mb-3">Basic Information</h5>
+                    
+                    <div class="mb-3">
+                        <label for="url" class="form-label">Long URL <span class="text-danger">*</span></label>
+                        <input type="url" class="form-control" id="url" name="url" 
+                               placeholder="https://example.com/your-long-url-here" required 
+                               value="{{ url or '' }}">
+                        <div class="form-text">The URL you want to shorten</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="alias" class="form-label">Custom Alias</label>
+                            <div class="input-group">
+                                <span class="input-group-text">{{ config.BASE_URL }}/</span>
+                                <input type="text" class="form-control" id="alias" name="alias" 
+                                       placeholder="my-custom-link" pattern="[a-zA-Z0-9-]+"
+                                       value="{{ custom_alias or '' }}">
+                            </div>
+                            <div class="form-text">Optional: leave blank for auto-generated code</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="title" class="form-label">Title</label>
+                            <input type="text" class="form-control" id="title" name="title" 
+                                   placeholder="My Link" value="{{ title or '' }}">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" 
+                                  rows="2" placeholder="Optional description for this link">{{ description or '' }}</textarea>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Expiry Settings -->
+                    <h5 class="mb-3">Expiry Settings</h5>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Link Expiry</label>
+                        <select class="form-select" id="expiry_type" name="expiry_type" onchange="toggleExpiryOptions()">
+                            <option value="">Never expires</option>
+                            <option value="date">Expire on specific date</option>
+                            <option value="hours">Expire after hours</option>
+                        </select>
+                    </div>
+
+                    <div id="expiry_date_options" class="row mb-3" style="display: none;">
+                        <div class="col-md-6">
+                            <label for="expiry_date" class="form-label">Expiry Date</label>
+                            <input type="date" class="form-control" id="expiry_date" name="expiry_date" min="">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="expiry_time" class="form-label">Time</label>
+                            <input type="time" class="form-control" id="expiry_time" name="expiry_time" value="23:59">
+                        </div>
+                    </div>
+
+                    <div id="expiry_hours_options" class="mb-3" style="display: none;">
+                        <label for="expiry_hours" class="form-label">Hours until expiry</label>
+                        <input type="number" class="form-control" id="expiry_hours" name="expiry_hours" 
+                               value="24" min="1" max="8760">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="click_limit" class="form-label">Click Limit</label>
+                        <input type="number" class="form-control" id="click_limit" name="click_limit" 
+                               placeholder="Unlimited" min="1">
+                        <div class="form-text">Link will stop working after this many clicks</div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Security -->
+                    <h5 class="mb-3">Security</h5>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password Protection</label>
+                        <input type="password" class="form-control" id="password" name="password" 
+                               placeholder="Leave blank for no password">
+                        <div class="form-text">Visitors will need to enter this password to access the link</div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Submit -->
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-lightning-fill me-1"></i> Create Short Link
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleExpiryOptions() {
+    const type = document.getElementById('expiry_type').value;
+    document.getElementById('expiry_date_options').style.display = type === 'date' ? 'block' : 'none';
+    document.getElementById('expiry_hours_options').style.display = type === 'hours' ? 'block' : 'none';
+}
+
+// Set minimum date to today
+document.getElementById('expiry_date').min = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}

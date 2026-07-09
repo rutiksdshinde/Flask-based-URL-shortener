@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 text-center">
+        <!-- Hero Section -->
+        <div class="py-5">
+            <h1 class="display-4 fw-bold mb-3">
+                <i class="bi bi-link-45deg text-primary"></i> LinkIntel
+            </h1>
+            <p class="lead text-muted mb-4">
+                More than just a URL shortener — it's your <strong>Link Intelligence Layer</strong>.
+                Create smart links with conditional redirects, real-time analytics, and anomaly detection.
+            </p>
+            
+            <!-- Quick Shorten Form -->
+            <div class="card shadow-sm mb-5">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-3">Shorten Your First Link</h5>
+                    <form action="{{ url_for('create_link') }}" method="POST" class="row g-3">
+                        <div class="col-md-8">
+                            <input type="url" name="url" class="form-control form-control-lg" 
+                                   placeholder="Paste your long URL here..." required>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="bi bi-lightning-fill"></i> Shorten
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="feature-icon bg-primary bg-gradient text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                            <i class="bi bi-geo-alt-fill fs-4"></i>
+                        </div>
+                        <h5 class="card-title">Smart Redirects</h5>
+                        <p class="card-text text-muted">
+                            Redirect users based on device type, location, time of day, or referrer source.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="feature-icon bg-success bg-gradient text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                            <i class="bi bi-graph-up-arrow fs-4"></i>
+                        </div>
+                        <h5 class="card-title">Real Analytics</h5>
+                        <p class="card-text text-muted">
+                            Track clicks by device, browser, location, and referrer with detailed insights.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="feature-icon bg-warning bg-gradient text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                            <i class="bi bi-shield-check fs-4"></i>
+                        </div>
+                        <h5 class="card-title">Full Control</h5>
+                        <p class="card-text text-muted">
+                            Set expiry dates, click limits, password protection, and detect anomalies.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Use Cases -->
+        <div class="bg-light rounded p-4 mb-5">
+            <h4 class="mb-3">Perfect For</h4>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            <strong>Marketing Campaigns</strong> — Geo-targeted landing pages
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            <strong>E-commerce</strong> — Device-specific app store links
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            <strong>Time-sensitive Offers</strong> — Auto-expiring promo links
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            <strong>Digital Products</strong> — INR/USD pricing based on location
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            <strong>Content Creators</strong> — Track what content performs best
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            <strong>Limited Access</strong> — Password-protected exclusive content
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="py-4">
+            <a href="{{ url_for('create_link') }}" class="btn btn-primary btn-lg px-5">
+                <i class="bi bi-plus-circle me-2"></i>Get Started Free
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

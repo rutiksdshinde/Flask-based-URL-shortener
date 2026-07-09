@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Link Created{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6 text-center">
+        <div class="card shadow-lg border-success">
+            <div class="card-body p-5">
+                <!-- Success Icon -->
+                <div class="mb-4">
+                    <div class="bg-success bg-gradient text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                        <i class="bi bi-check-lg fs-1"></i>
+                    </div>
+                </div>
+
+                <h2 class="mb-3">Link Created Successfully!</h2>
+                
+                <!-- Short URL Display -->
+                <div class="alert alert-success" role="alert">
+                    <p class="mb-2 text-muted">Your shortened URL:</p>
+                    <div class="input-group input-group-lg">
+                        <input type="text" class="form-control text-center fw-bold" 
+                               id="shortUrl" value="{{ config.BASE_URL }}/{{ link.short_code }}" readonly>
+                        <button class="btn btn-outline-success" type="button" onclick="copyUrl()">
+                            <i class="bi bi-clipboard me-1"></i> Copy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Link Details -->
+                <div class="text-start mb-4">
+                    <h6 class="text-muted">Link Details:</h6>
+                    <ul class="list-unstyled">
+                        <li><strong>Short Code:</strong> {{ link.short_code }}</li>
+                        {% if link.custom_alias %}
+                        <li><strong>Custom Alias:</strong> {{ link.custom_alias }}</li>
+                        {% endif %}
+                        <li><strong>Original URL:</strong> 
+                            <span class="text-break">{{ link.original_url }}</span>
+                        </li>
+                        {% if link.title %}
+                        <li><strong>Title:</strong> {{ link.title }}</li>
+                        {% endif %}
+                        {% if link.expires_at %}
+                        <li><strong>Expires:</strong> {{ link.expires_at.strftime('%B %d, %Y at %I:%M %p') }}</li>
+                        {% endif %}
+                        {% if link.click_limit %}
+                        <li><strong>Click Limit:</strong> {{ link.click_limit }} clicks</li>
+                        {% endif %}
+                        {% if link.password %}
+                        <li><strong>Password:</strong> <i class="bi bi-lock"></i> Protected</li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <!-- QR Code -->
+                {% if qr_path %}
+                <div class="mb-4">
+                    <h6 class="text-muted mb-2">QR Code:</h6>
+                    <img src="{{ url_for('static', filename=qr_path) }}" alt="QR Code" 
+                         class="img-thumbnail" style="max-width: 150px;">
+                </div>
+                {% endif %}
+
+                <!-- Action Buttons -->
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                    <a href="{{ config.BASE_URL }}/{{ link.short_code }}" class="btn btn-primary" target="_blank">
+                        <i class="bi bi-box-arrow-up-right me-1"></i> Test Link
+                    </a>
+                    <a href="{{ url_for('view_link', link_id=link.id) }}" class="btn btn-outline-primary">
+                        <i class="bi bi-graph-up me-1"></i> View Analytics
+                    </a>
+                    <a href="{{ url_for('manage_rules', link_id=link.id) }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-sliders me-1"></i> Add Rules
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Options -->
+        <div class="mt-4">
+            <a href="{{ url_for('create_link') }}" class="btn btn-link">
+                <i class="bi bi-plus-circle me-1"></i> Create Another Link
+            </a>
+            <span class="text-muted mx-2">|</span>
+            <a href="{{ url_for('list_links') }}" class="btn btn-link">
+                <i class="bi bi-list-ul me-1"></i> View All Links
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copyUrl() {
+    const urlInput = document.getElementById('shortUrl');
+    urlInput.select();
+    urlInput.setSelectionRange(0, 99999); // For mobile devices
+    
+    navigator.clipboard.writeText(urlInput.value).then(() => {
+        // Change button text temporarily
+        const btn = document.querySelector('button[onclick="copyUrl()"]');
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-check me-1"></i> Copied!';
+        btn.classList.remove('btn-outline-success');
+        btn.classList.add('btn-success');
+        
+        setTimeout(() => {
+            btn.innerHTML = originalHTML;
+            btn.classList.remove('btn-success');
+            btn.classList.add('btn-outline-success');
+        }, 2000);
+    }).catch(err => {
+        // Fallback for older browsers
+        document.execCommand('copy');
+    });
+}
+</script>
+{% endblock %}
