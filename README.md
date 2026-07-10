@@ -14,7 +14,7 @@ A feature-rich Flask URL shortener that goes beyond basic redirects by adding:
 
 
 ## Links
-- **Portfolio:** https://prismatic-alpaca-376b6f.netlify.app
+- **Portfolio:** https://rutikshinde.netlify.app/
 - **LinkedIn:** https://www.linkedin.com/in/rutik-shinde-09a438237
 - **GitHub:** https://github.com/rutiksdshinde
 
